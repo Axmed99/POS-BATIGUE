@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Google AI Studio App</title>
+    <script>
+      // Silence benign Vite/WebSocket errors in the development environment
+      (function() {
+        const isBenignError = (m) => {
+          const msg = String(m).toLowerCase();
+          return msg.includes('websocket') || 
+                 msg.includes('vite') || 
+                 msg.includes('hmr');
+        };
+        
+        window.addEventListener('unhandledrejection', (e) => {
+          try {
+            const reason = e.reason ? (e.reason.message || String(e.reason)) : '';
+            if (isBenignError(reason)) {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+            }
+          } catch (err) {}
+        });
+
+        window.addEventListener('error', (e) => {
+          try {
+            const message = e.message || '';
+            if (isBenignError(message)) {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+            }
+          } catch (err) {}
+        }, true);
+
+        // Intercept console.error to prevent noise from benign WebSocket/Vite failures
+        const originalConsoleError = console.error;
+        console.error = function(...args) {
+          if (args[0] && isBenignError(args[0])) return;
+          originalConsoleError.apply(console, args);
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
