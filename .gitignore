@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+boutique.db
+uploads/*
+!uploads/.gitkeep
